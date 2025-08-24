@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Bài tập Mobile</title>
+</head>
+<body>
+<pre id="result"></pre>
+
+<script>
+    class Mobile {
+        constructor(name) {
+            this.name = name;
+            this.battery = 100;
+            this.isOn = false;
+            this.draft = "";
+            this.inbox = [];
+            this.sent = [];
+        }
+
+        turnOn() {
+            if (!this.isOn) {
+                this.isOn = true;
+                return this.name + " đã bật.";
+            }
+            return this.name + " đã bật sẵn.";
+        }
+
+        turnOff() {
+            if (this.isOn) {
+                this.isOn = false;
+                return this.name + " đã tắt.";
+            }
+            return this.name + " đã tắt sẵn.";
+        }
+
+        checkStatus() {
+            return this.isOn ? "Bật" : "Tắt";
+        }
+
+        chargeBattery() {
+            if (this.battery < 100) {
+                this.battery++;
+            }
+        }
+
+        composeMessage(message) {
+            if (this.isOn) {
+                this.draft = message;
+                this.consumeBattery();
+            } else {
+                return this.name + " chưa bật!";
+            }
+        }
+
+        sendMessage(targetMobile) {
+            if (this.isOn && this.draft !== "") {
+                targetMobile.receiveMessage(this.name + ": " + this.draft);
+                this.sent.push(this.draft);
+                this.draft = "";
+                this.consumeBattery();
+            }
+        }
+
+        receiveMessage(message) {
+            if (this.isOn) {
+                this.inbox.push(message);
+            }
+        }
+
+        viewInbox() {
+            if (this.isOn) {
+                this.consumeBattery();
+                return this.inbox;
+            }
+            return this.name + " chưa bật!";
+        }
+
+        viewSent() {
+            if (this.isOn) {
+                this.consumeBattery();
+                return this.sent;
+            }
+            return this.name + " chưa bật!";
+        }
+
+        consumeBattery() {
+            if (this.battery > 0) {
+                this.battery--;
+            } else {
+                this.isOn = false; // Hết pin -> tắt máy
+            }
+        }
+    }
+
+    let nokia = new Mobile("Nokia");
+    let iphone = new Mobile("iPhone");
+
+    nokia.turnOn();
+    iphone.turnOn();
+
+    nokia.composeMessage("Chào iPhone, mình là Nokia đây!");
+    nokia.sendMessage(iphone);
+
+    let inboxIphone = iphone.viewInbox();
+
+    // Hiển thị kết quả
+    document.getElementById("result").innerText =
+        "Tin nhắn trong iPhone:\n" + inboxIphone.join("\n") +
+        "\n\nTin nhắn đã gửi từ Nokia:\n" + nokia.viewSent().join("\n") +
+        "\n\nPin Nokia: " + nokia.battery +
+        "\nPin iPhone: " + iphone.battery;
+</script>
+</body>
+</html>
